@@ -205,10 +205,13 @@
                             <span id="packageSectionTitle">Pilih Paket IM3 Platinum</span>
                         </h2>
                         <!-- PPN 11% Toggle -->
-                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
-                            <span class="text-xs font-semibold text-slate-700">Sertakan PPN 11%</span>
+                        <label id="ppnToggleLabel" class="inline-flex items-center gap-2.5 cursor-not-allowed opacity-90 select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
+                            <span class="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                                <i data-lucide="lock" id="ppnLockIcon" class="w-3 h-3 text-slate-500"></i>
+                                <span>Sertakan PPN 11%</span>
+                            </span>
                             <div class="relative">
-                                <input type="checkbox" id="ppnToggle" checked class="sr-only peer" onchange="calculateAll()">
+                                <input type="checkbox" id="ppnToggle" checked disabled class="sr-only peer" onchange="calculateAll()">
                                 <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></div>
                                 <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
                             </div>
@@ -356,10 +359,13 @@
                             Hitung Cashback dari Harga Promo POS
                         </h2>
                         <!-- PPN 11% Toggle for Cashback Tab -->
-                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
-                            <span class="text-xs font-semibold text-slate-700">Sertakan PPN 11%</span>
+                        <label id="cbPpnToggleLabel" class="inline-flex items-center gap-2.5 cursor-not-allowed opacity-90 select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
+                            <span class="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                                <i data-lucide="lock" id="cbPpnLockIcon" class="w-3 h-3 text-slate-500"></i>
+                                <span>Sertakan PPN 11%</span>
+                            </span>
                             <div class="relative">
-                                <input type="checkbox" id="cbPpnToggle" checked class="sr-only peer" onchange="calculateCashback()">
+                                <input type="checkbox" id="cbPpnToggle" checked disabled class="sr-only peer" onchange="calculateCashback()">
                                 <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></div>
                                 <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
                             </div>
@@ -855,7 +861,9 @@
             cbTenor: 12,
             cbNormalPrice: 200000,
             cbPosPrice: 1364000,
-            cbLastCashback: 1300000
+            cbLastCashback: 1300000,
+            lastMainPpnContext: '',
+            lastCbPpnContext: ''
         };
 
         function toggleTotalKeseluruhan() {
@@ -998,6 +1006,29 @@
             calculateAll();
         }
 
+        function updatePpnToggleLock(toggleId, labelId, iconId, isUnlocked, defaultState = null) {
+            const toggle = document.getElementById(toggleId);
+            const label = document.getElementById(labelId);
+            const icon = document.getElementById(iconId);
+            if (!toggle || !label) return;
+
+            if (isUnlocked) {
+                toggle.disabled = false;
+                if (defaultState !== null) {
+                    toggle.checked = defaultState;
+                }
+                label.classList.remove('cursor-not-allowed', 'opacity-90');
+                label.classList.add('cursor-pointer');
+                if (icon) icon.classList.add('hidden');
+            } else {
+                toggle.checked = true;
+                toggle.disabled = true;
+                label.classList.remove('cursor-pointer');
+                label.classList.add('cursor-not-allowed', 'opacity-90');
+                if (icon) icon.classList.remove('hidden');
+            }
+        }
+
         function onCbPresetChange() {
             const val = document.getElementById('cbPackagePreset').value;
             if (val !== 'custom') {
@@ -1022,7 +1053,20 @@
         }
 
         function calculateCashback() {
-            const includePpn = document.getElementById('cbPpnToggle').checked;
+            const presetSelect = document.getElementById('cbPackagePreset');
+            const selectedOption = presetSelect ? presetSelect.options[presetSelect.selectedIndex] : null;
+            const selectedId = selectedOption ? selectedOption.getAttribute('data-id') : '';
+            const isXlUltra = selectedId === 'xl-ultra';
+            const isManualCb = selectedId === '' || presetSelect.value === 'custom';
+            const isUnlocked = isXlUltra || isManualCb;
+            const currentContext = isXlUltra ? 'xl-ultra' : (isManualCb ? 'manual' : 'locked');
+            let defaultState = null;
+            if (currentContext !== state.lastCbPpnContext) {
+                defaultState = isXlUltra ? false : true;
+                state.lastCbPpnContext = currentContext;
+            }
+            updatePpnToggleLock('cbPpnToggle', 'cbPpnToggleLabel', 'cbPpnLockIcon', isUnlocked, defaultState);
+            const includePpn = isUnlocked ? document.getElementById('cbPpnToggle').checked : true;
             const normalBase = state.cbNormalPrice || 0;
             const posPrice = state.cbPosPrice || 0;
             const tenor = state.cbTenor;
@@ -1232,7 +1276,17 @@
         }
 
         function calculateAll() {
-            const includePpn = document.getElementById('ppnToggle').checked;
+            const isXlUltra = state.operator === 'xl' && state.selectedXlId === 'xl-ultra';
+            const isManual = state.operator === 'manual';
+            const isUnlocked = isXlUltra || isManual;
+            const currentContext = isXlUltra ? 'xl-ultra' : (isManual ? 'manual' : 'locked');
+            let defaultState = null;
+            if (currentContext !== state.lastMainPpnContext) {
+                defaultState = isXlUltra ? false : true;
+                state.lastMainPpnContext = currentContext;
+            }
+            updatePpnToggleLock('ppnToggle', 'ppnToggleLabel', 'ppnLockIcon', isUnlocked, defaultState);
+            const includePpn = isUnlocked ? document.getElementById('ppnToggle').checked : true;
             const pkg = getCurrentPackageData();
 
             const hargaHp = state.hargaHp || 0;
