@@ -124,11 +124,61 @@
         </div>
 
         <!-- VIEW A: KALKULATOR BUNDLING HP + PAKET -->
-        <div id="bundlingView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div id="bundlingView" class="space-y-5 max-w-4xl mx-auto w-full">
 
-            <!-- LEFT COLUMN: Inputs & Package Selection (7 cols on lg) -->
-            <div class="lg:col-span-7 space-y-5">
+            <!-- 1. PILIH PAKET (PALING ATAS) -->
+                <!-- Package Selection Area -->
+                <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="package" class="w-4 h-4 text-slate-500"></i>
+                            <span id="packageSectionTitle">Pilih Paket IM3 Platinum</span>
+                        </h2>
+                        <!-- PPN 11% Toggle -->
+                        <label id="ppnToggleLabel" class="inline-flex items-center gap-2.5 cursor-not-allowed opacity-90 select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
+                            <span class="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                                <i data-lucide="lock" id="ppnLockIcon" class="w-3 h-3 text-slate-500"></i>
+                                <span>Sertakan PPN 11%</span>
+                            </span>
+                            <div class="relative">
+                                <input type="checkbox" id="ppnToggle" checked disabled class="sr-only peer" onchange="calculateAll()">
+                                <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></div>
+                                <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+                            </div>
+                        </label>
+                    </div>
 
+                    <!-- Dynamic Package Cards Grid -->
+                    <div id="packageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Manual Price Input -->
+                    <div id="manualInputArea" class="hidden space-y-3 pt-1">
+                        <div>
+                            <label for="manualPackageName" class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Paket (Opsional)</label>
+                            <input type="text" id="manualPackageName" value="Paket Kustom" placeholder="Contoh: Paket Pascabayar 150K"
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:bg-white transition theme-ring">
+                        </div>
+                        <div>
+                            <label for="manualPackagePrice" class="block text-xs font-semibold text-slate-600 mb-1.5">Harga Paket / Bulan (Sebelum PPN)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span>
+                                <input type="text" id="manualPackagePrice" inputmode="numeric" value="200.000" placeholder="0"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:bg-white transition theme-ring">
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5">PPN 11% akan ditambahkan otomatis jika tombol "Sertakan PPN 11%" aktif.</p>
+                        </div>
+                    </div>
+
+                    <!-- Warning XL -->
+                    <div id="xlUnavailableAlert" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs flex items-start gap-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+                        <span id="xlUnavailableText">Paket ini tidak tersedia untuk tenor yang dipilih. Perhitungan menggunakan harga bulanan reguler sebagai referensi.</span>
+                    </div>
+                </div>
+
+            <!-- 2. DATA HARGA HP & TENOR -->
                 <!-- Input Harga HP, Cashback, Tenor -->
                 <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
                     <div class="flex items-center justify-between">
@@ -197,61 +247,7 @@
                     </div>
                 </div>
 
-                <!-- Package Selection Area -->
-                <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="package" class="w-4 h-4 text-slate-500"></i>
-                            <span id="packageSectionTitle">Pilih Paket IM3 Platinum</span>
-                        </h2>
-                        <!-- PPN 11% Toggle -->
-                        <label id="ppnToggleLabel" class="inline-flex items-center gap-2.5 cursor-not-allowed opacity-90 select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
-                            <span class="text-xs font-semibold text-slate-700 flex items-center gap-1">
-                                <i data-lucide="lock" id="ppnLockIcon" class="w-3 h-3 text-slate-500"></i>
-                                <span>Sertakan PPN 11%</span>
-                            </span>
-                            <div class="relative">
-                                <input type="checkbox" id="ppnToggle" checked disabled class="sr-only peer" onchange="calculateAll()">
-                                <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></div>
-                                <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- Dynamic Package Cards Grid -->
-                    <div id="packageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- Rendered via JS -->
-                    </div>
-
-                    <!-- Manual Price Input -->
-                    <div id="manualInputArea" class="hidden space-y-3 pt-1">
-                        <div>
-                            <label for="manualPackageName" class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Paket (Opsional)</label>
-                            <input type="text" id="manualPackageName" value="Paket Kustom" placeholder="Contoh: Paket Pascabayar 150K"
-                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:bg-white transition theme-ring">
-                        </div>
-                        <div>
-                            <label for="manualPackagePrice" class="block text-xs font-semibold text-slate-600 mb-1.5">Harga Paket / Bulan (Sebelum PPN)</label>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">Rp</span>
-                                <input type="text" id="manualPackagePrice" inputmode="numeric" value="200.000" placeholder="0"
-                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:bg-white transition theme-ring">
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-1.5">PPN 11% akan ditambahkan otomatis jika tombol "Sertakan PPN 11%" aktif.</p>
-                        </div>
-                    </div>
-
-                    <!-- Warning XL -->
-                    <div id="xlUnavailableAlert" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs flex items-start gap-2">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
-                        <span id="xlUnavailableText">Paket ini tidak tersedia untuk tenor yang dipilih. Perhitungan menggunakan harga bulanan reguler sebagai referensi.</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- RIGHT COLUMN: Summary & Benefits (5 cols on lg) -->
-            <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-
+            <!-- 3. TOTAL BAYAR / BULAN -->
                 <!-- Main Summary Card -->
                 <div class="bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden">
                     <div id="summaryBanner" class="bg-gradient-to-br from-amber-500 via-orange-600 to-amber-700 text-white p-5 sm:p-6 theme-transition">
@@ -327,6 +323,7 @@
                     </div>
                 </div>
 
+            <!-- 4. DETAIL BENEFIT PAKET -->
                 <!-- Detail Benefit Paket Card -->
                 <div id="benefitCard" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
@@ -344,7 +341,6 @@
                     </div>
                 </div>
 
-            </div>
         </div>
 
         <!-- VIEW B: HITUNG CASHBACK (POS PROMO) -->
@@ -852,10 +848,10 @@
         let state = {
             operator: 'im3',
             lastBundlingOp: 'im3',
-            hargaHp: 2999000,
-            cashback: 1300000,
-            tenor: 12,
-            selectedIm3Id: 'im3-400',
+            hargaHp: 0,
+            cashback: 1996000,
+            tenor: 24,
+            selectedIm3Id: 'im3-175',
             selectedXlId: 'xl-ultra',
             showTotalKeseluruhan: false,
             cbTenor: 12,
@@ -982,6 +978,18 @@
         function setOperator(op) {
             if (op !== 'cashback') state.lastBundlingOp = op;
             state.operator = op;
+            if (op === 'im3') {
+                state.selectedIm3Id = 'im3-175';
+                state.tenor = 24;
+                state.cashback = 1996000;
+                const cbEl = document.getElementById('cashbackInput');
+                if (cbEl) cbEl.value = formatRp(state.cashback, false);
+            } else if (op === 'xl') {
+                state.selectedXlId = 'xl-ultra';
+                state.cashback = 3185000;
+                const cbEl = document.getElementById('cashbackInput');
+                if (cbEl) cbEl.value = formatRp(state.cashback, false);
+            }
             applyTheme();
             if (op === 'cashback') {
                 calculateCashback();
@@ -1417,13 +1425,13 @@ _Harga dan ketersediaan paket dapat berubah sewaktu-waktu._`;
         }
 
         function resetDefaults() {
-            state.hargaHp = 2999000;
-            state.cashback = 1300000;
-            state.tenor = 12;
-            state.selectedIm3Id = 'im3-400';
+            state.hargaHp = 0;
+            state.tenor = 24;
+            state.selectedIm3Id = 'im3-175';
             state.selectedXlId = 'xl-ultra';
+            state.cashback = state.operator === 'xl' ? 3185000 : 1996000;
 
-            document.getElementById('hargaHpInput').value = formatRp(state.hargaHp, false);
+            document.getElementById('hargaHpInput').value = state.hargaHp > 0 ? formatRp(state.hargaHp, false) : '';
             document.getElementById('cashbackInput').value = formatRp(state.cashback, false);
             document.getElementById('ppnToggle').checked = true;
 
@@ -1447,7 +1455,7 @@ _Harga dan ketersediaan paket dapat berubah sewaktu-waktu._`;
 
             document.getElementById('manualPackageName').addEventListener('input', calculateAll);
 
-            document.getElementById('hargaHpInput').value = formatRp(state.hargaHp, false);
+            document.getElementById('hargaHpInput').value = state.hargaHp > 0 ? formatRp(state.hargaHp, false) : '';
             document.getElementById('cashbackInput').value = formatRp(state.cashback, false);
             document.getElementById('cbNormalPriceInput').value = formatRp(state.cbNormalPrice, false);
             document.getElementById('cbPosPriceInput').value = formatRp(state.cbPosPrice, false);
