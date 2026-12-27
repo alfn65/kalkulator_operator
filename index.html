@@ -236,7 +236,7 @@
 
                     <!-- Harga HP Setelah Cashback mini banner -->
                     <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 text-sm">
-                        <span class="text-slate-600 font-medium">Harga HP Setelah Cashback</span>
+                        <span class="text-slate-600 font-medium" id="miniNetHpLabel">Harga HP Setelah Cashback</span>
                         <span id="miniNetHpPrice" class="font-extrabold text-slate-900">Rp 1.699.000</span>
                     </div>
 
@@ -296,7 +296,7 @@
 
                     <div class="p-4 sm:p-6 space-y-2.5 text-xs sm:text-sm">
                         <div class="flex justify-between items-center gap-2 text-slate-600">
-                            <span class="font-medium">Harga HP Awal</span>
+                            <span class="font-medium" id="labelHargaHpAwal">Harga HP Awal</span>
                             <span id="resHargaHp" class="font-bold text-slate-900 tabular-nums whitespace-nowrap">Rp 2.999.000</span>
                         </div>
                         <div class="flex justify-between items-center gap-2 text-slate-600">
@@ -304,13 +304,13 @@
                             <span id="resCashback" class="font-bold text-emerald-600 tabular-nums whitespace-nowrap">- Rp 1.300.000</span>
                         </div>
                         <div class="flex justify-between items-center gap-2 pt-2 border-t border-dashed border-slate-200">
-                            <span class="font-bold text-slate-800">Harga HP Setelah Cashback</span>
+                            <span class="font-bold text-slate-800" id="labelHargaHpNet">Harga HP Setelah Cashback</span>
                             <span id="resNetHp" class="font-extrabold text-slate-900 text-sm sm:text-base tabular-nums whitespace-nowrap">Rp 1.699.000</span>
                         </div>
 
                         <div class="bg-slate-50 rounded-xl p-3 sm:p-4 space-y-2 border border-slate-200/80">
                             <div class="flex justify-between items-center gap-2">
-                                <span class="font-bold text-slate-800">Cicilan HP / Bulan (<span id="resTenorNum">12</span> bln)</span>
+                                <span class="font-bold text-slate-800" id="labelCicilanHp">Cicilan HP / Bulan (<span id="resTenorNum">12</span> bln)</span>
                                 <span id="resCicilanHp" class="font-extrabold text-slate-900 text-sm sm:text-base tabular-nums whitespace-nowrap">Rp 141.583</span>
                             </div>
                             <div class="flex justify-between items-center gap-2">
@@ -332,11 +332,11 @@
                             <button type="button" onclick="toggleTotalKeseluruhan()" id="toggleTotalBtn"
                                 class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
                                 <i data-lucide="eye" id="toggleTotalIcon" class="w-4 h-4"></i>
-                                <span id="toggleTotalBtnText">Lihat Total Keseluruhan</span>
+                                <span id="toggleTotalBtnText">Lihat Lock Limit</span>
                             </button>
 
                             <div id="totalKeseluruhanBox" class="hidden flex justify-between items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
-                                <span class="text-slate-700 font-semibold">Total Keseluruhan (<span id="resTenorTotalNum">12</span> Bulan)</span>
+                                <span class="text-slate-700 font-semibold">Lock Limit (<span id="resTenorTotalNum">12</span> Bulan)</span>
                                 <span id="resTotalKeseluruhan" class="font-extrabold text-slate-900 text-sm sm:text-base tabular-nums whitespace-nowrap">Rp 4.363.000</span>
                             </div>
                         </div>
@@ -974,12 +974,12 @@
             lastBundlingOp: 'im3',
             hargaHp: 0,
             cashback: 0,
-            tenor: 12,
-            selectedIm3Id: 'im3-400',
-            selectedXlId: 'xl-100',
+            tenor: 24,
+            selectedIm3Id: 'im3-175',
+            selectedXlId: 'xl-ultra',
             showTotalPerMonth: false,
             showTotalKeseluruhan: false,
-            cbTenor: 12,
+            cbTenor: 24,
             cbNormalPrice: 200000,
             cbPosPrice: 1364000,
             cbLastCashback: 1300000,
@@ -1046,11 +1046,11 @@
 
             if (state.showTotalKeseluruhan) {
                 box.classList.remove('hidden');
-                btnText.textContent = 'Sembunyikan Total Keseluruhan';
+                btnText.textContent = 'Sembunyikan Lock Limit';
                 icon.setAttribute('data-lucide', 'eye-off');
             } else {
                 box.classList.add('hidden');
-                btnText.textContent = 'Lihat Total Keseluruhan';
+                btnText.textContent = 'Lihat Lock Limit';
                 icon.setAttribute('data-lucide', 'eye');
             }
             lucide.createIcons();
@@ -1154,6 +1154,13 @@
         function setOperator(op) {
             if (op !== 'cashback') state.lastBundlingOp = op;
             state.operator = op;
+            if (op === 'xl') {
+                state.selectedXlId = 'xl-ultra';
+                state.tenor = 24;
+                state.lastMainPpnContext = '';
+                const ppnToggle = document.getElementById('ppnToggle');
+                if (ppnToggle) ppnToggle.checked = false;
+            }
             applyTheme();
             if (op === 'cashback') {
                 calculateCashback();
@@ -1164,6 +1171,20 @@
             }
             lucide.createIcons();
         }
+
+        const DEFAULT_CASHBACK_BY_PKG = {
+            'im3-35': 300000,
+            'im3-90': 500000,
+            'im3-175': 1300000,
+            'im3-275': 1500000,
+            'im3-400': 1800000,
+            'im3-600': 2500000,
+            'im3-1000': 4000000,
+            'xl-60': 300000,
+            'xl-100': 600000,
+            'xl-150': 1000000,
+            'xl-ultra': 1500000
+        };
 
         function autoFillMainCashbackFromPos() {
             if (state.operator === 'manual') return;
@@ -1182,8 +1203,11 @@
                 state.cashback = computedCashback;
                 if (cbEl) cbEl.value = formatRp(computedCashback, false);
             } else {
-                state.cashback = 0;
-                if (cbEl) cbEl.value = '0';
+                const baseFallback = DEFAULT_CASHBACK_BY_PKG[pkgId] || 500000;
+                const tenorFactor = state.tenor / 12;
+                const fallbackCashback = Math.round((baseFallback * tenorFactor) / 50000) * 50000;
+                state.cashback = fallbackCashback;
+                if (cbEl) cbEl.value = formatRp(fallbackCashback, false);
             }
         }
 
@@ -1833,29 +1857,53 @@ function doPost(e) {
 
             const hargaHp = state.hargaHp || 0;
             const cashback = state.cashback || 0;
-            const netHp = Math.max(0, hargaHp - cashback);
-            const cicilanHp = netHp / state.tenor;
-
             const basePaket = pkg.baseMonthlyPrice || 0;
             const ppnNominal = includePpn ? basePaket * 0.11 : 0;
             const finalPaket = basePaket + ppnNominal;
 
-            const totalPerBulan = cicilanHp + finalPaket;
-            const totalKeseluruhan = totalPerBulan * state.tenor;
+            const isHpZeroMode = hargaHp === 0;
+            const hargaPaketAwal = finalPaket * state.tenor;
+            const hargaPaketSetelahCashback = Math.max(0, hargaPaketAwal - cashback);
+            const totalKeseluruhan = isHpZeroMode
+                ? hargaPaketSetelahCashback
+                : (Math.max(0, hargaHp - cashback) + hargaPaketAwal);
+            const netHp = isHpZeroMode ? hargaPaketSetelahCashback : Math.max(0, hargaHp - cashback);
+            const cicilanHp = isHpZeroMode ? 0 : (netHp / state.tenor);
+            const totalPerBulan = isHpZeroMode
+                ? (totalKeseluruhan / state.tenor)
+                : (cicilanHp + finalPaket);
 
+            document.getElementById('miniNetHpLabel').textContent = isHpZeroMode
+                ? 'Harga Paket Setelah Cashback'
+                : 'Harga HP Setelah Cashback';
             document.getElementById('miniNetHpPrice').textContent = formatRp(netHp);
 
-            document.getElementById('summaryBadge').textContent = includePpn ? 'HP + Paket (+PPN 11%)' : 'HP + Paket (Belum PPN)';
+            document.getElementById('summaryBadge').textContent = isHpZeroMode
+                ? '(Total Paket − Cashback) ÷ Tenor'
+                : (includePpn ? 'HP + Paket (+PPN 11%)' : 'HP + Paket (Belum PPN)');
             document.getElementById('totalPerMonthDisplay').textContent = formatRp(totalPerBulan);
             document.getElementById('selectedPackageLabel').textContent = pkg.name;
             document.getElementById('selectedTenorLabel').textContent = `Tenor ${state.tenor} Bulan`;
 
-            document.getElementById('resHargaHp').textContent = formatRp(hargaHp);
+            document.getElementById('labelHargaHpAwal').textContent = isHpZeroMode
+                ? 'Harga Paket Awal'
+                : 'Harga HP Awal';
+            document.getElementById('labelHargaHpNet').textContent = isHpZeroMode
+                ? 'Harga Paket Setelah Cashback'
+                : 'Harga HP Setelah Cashback';
+
+            document.getElementById('resHargaHp').textContent = formatRp(isHpZeroMode ? hargaPaketAwal : hargaHp);
             document.getElementById('resCashback').textContent = `- ${formatRp(cashback)}`;
             document.getElementById('resNetHp').textContent = formatRp(netHp);
 
-            document.getElementById('resTenorNum').textContent = state.tenor;
-            document.getElementById('resCicilanHp').textContent = formatRp(cicilanHp);
+            const labelCicilanHp = document.getElementById('labelCicilanHp');
+            if (isHpZeroMode) {
+                labelCicilanHp.textContent = 'Total Harga Paket';
+                document.getElementById('resCicilanHp').textContent = formatRp(hargaPaketAwal);
+            } else {
+                labelCicilanHp.innerHTML = `Cicilan HP / Bulan (<span id="resTenorNum">${state.tenor}</span> bln)`;
+                document.getElementById('resCicilanHp').textContent = formatRp(cicilanHp);
+            }
             document.getElementById('resPaketBase').textContent = formatRp(basePaket);
 
             const ppnRow = document.getElementById('ppnRow');
@@ -1990,11 +2038,12 @@ _Harga dan ketersediaan paket dapat berubah sewaktu-waktu._`;
 
         function resetDefaults() {
             state.hargaHp = 0;
-            state.tenor = 12;
-            state.selectedIm3Id = 'im3-400';
-            state.selectedXlId = 'xl-100';
+            state.tenor = 24;
+            state.selectedIm3Id = 'im3-175';
+            state.selectedXlId = 'xl-ultra';
             state.cashback = 0;
 
+            state.lastMainPpnContext = '';
             document.getElementById('hargaHpInput').value = '';
             document.getElementById('cashbackInput').value = '0';
             document.getElementById('ppnToggle').checked = true;
@@ -2028,6 +2077,7 @@ _Harga dan ketersediaan paket dapat berubah sewaktu-waktu._`;
 
             lastPosSnapshot = JSON.stringify(posPrices);
             applyTheme();
+            autoFillMainCashbackFromPos();
             renderPackages();
             calculateAll();
             calculateCashback();
