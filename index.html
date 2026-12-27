@@ -376,21 +376,21 @@
                         <label for="cbPackagePreset" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Paket Normal (Opsional / Input Manual)</label>
                         <select id="cbPackagePreset" onchange="onCbPresetChange()"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition cursor-pointer">
-                            <option value="custom">— Input Harga Normal Manual —</option>
+                            <option value="custom" data-op="manual" data-id="">— Input Harga Normal Manual —</option>
                             <optgroup label="IM3 Platinum">
-                                <option value="80000">IM3 Platinum 35 GB — Rp 80.000/bln</option>
-                                <option value="100000">IM3 Platinum 90 GB — Rp 100.000/bln</option>
-                                <option value="150000">IM3 Platinum VIP 175 GB — Rp 150.000/bln</option>
-                                <option value="170000">IM3 Platinum VIP 275 GB — Rp 170.000/bln</option>
-                                <option value="200000" selected>IM3 Platinum VIP 400 GB — Rp 200.000/bln</option>
-                                <option value="300000">IM3 Platinum VIP 600 GB — Rp 300.000/bln</option>
-                                <option value="500000">IM3 Platinum VIP 1000 GB — Rp 500.000/bln</option>
+                                <option value="80000" data-op="im3" data-id="im3-35">IM3 Platinum 35 GB — Rp 80.000/bln</option>
+                                <option value="100000" data-op="im3" data-id="im3-90">IM3 Platinum 90 GB — Rp 100.000/bln</option>
+                                <option value="150000" data-op="im3" data-id="im3-175">IM3 Platinum VIP 175 GB — Rp 150.000/bln</option>
+                                <option value="170000" data-op="im3" data-id="im3-275">IM3 Platinum VIP 275 GB — Rp 170.000/bln</option>
+                                <option value="200000" data-op="im3" data-id="im3-400" selected>IM3 Platinum VIP 400 GB — Rp 200.000/bln</option>
+                                <option value="300000" data-op="im3" data-id="im3-600">IM3 Platinum VIP 600 GB — Rp 300.000/bln</option>
+                                <option value="500000" data-op="im3" data-id="im3-1000">IM3 Platinum VIP 1000 GB — Rp 500.000/bln</option>
                             </optgroup>
                             <optgroup label="XL PRIO (Harga Normal Bulanan)">
-                                <option value="60000">XL PRIO 60K — Rp 60.000/bln</option>
-                                <option value="100000">XL PRIO 100K — Rp 100.000/bln</option>
-                                <option value="150000">XL PRIO 150K — Rp 150.000/bln</option>
-                                <option value="200000">XL PRIO Ultra 5G+ — Rp 200.000/bln</option>
+                                <option value="60000" data-op="xl" data-id="xl-60">XL PRIO 60K — Rp 60.000/bln</option>
+                                <option value="100000" data-op="xl" data-id="xl-100">XL PRIO 100K — Rp 100.000/bln</option>
+                                <option value="150000" data-op="xl" data-id="xl-150">XL PRIO 150K — Rp 150.000/bln</option>
+                                <option value="200000" data-op="xl" data-id="xl-ultra">XL PRIO Ultra 5G+ — Rp 200.000/bln</option>
                             </optgroup>
                         </select>
                     </div>
@@ -1054,8 +1054,28 @@
             state.cashback = Math.max(0, state.cbLastCashback);
             state.tenor = state.cbTenor;
             document.getElementById('cashbackInput').value = formatRp(state.cashback, false);
-            setOperator(state.lastBundlingOp || 'im3');
-            showToast(`Cashback ${formatRp(state.cashback)} berhasil diterapkan!`);
+
+            const presetSelect = document.getElementById('cbPackagePreset');
+            const selectedOption = presetSelect.options[presetSelect.selectedIndex];
+            const targetOp = selectedOption ? selectedOption.getAttribute('data-op') : null;
+            const targetPkgId = selectedOption ? selectedOption.getAttribute('data-id') : null;
+
+            if (targetOp === 'im3' && targetPkgId) {
+                state.selectedIm3Id = targetPkgId;
+                setOperator('im3');
+                showToast(`Cashback ${formatRp(state.cashback)} & paket IM3 diterapkan!`);
+            } else if (targetOp === 'xl' && targetPkgId) {
+                state.selectedXlId = targetPkgId;
+                setOperator('xl');
+                showToast(`Cashback ${formatRp(state.cashback)} & paket XL PRIO diterapkan!`);
+            } else if (targetOp === 'manual') {
+                document.getElementById('manualPackagePrice').value = formatRp(state.cbNormalPrice || 0, false);
+                setOperator('manual');
+                showToast(`Cashback ${formatRp(state.cashback)} & harga manual diterapkan!`);
+            } else {
+                setOperator(state.lastBundlingOp || 'im3');
+                showToast(`Cashback ${formatRp(state.cashback)} berhasil diterapkan!`);
+            }
         }
 
         function renderPackages() {
