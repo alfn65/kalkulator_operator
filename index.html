@@ -68,6 +68,26 @@
         .toast-animate {
             animation: slideUpFade 2.6s ease forwards;
         }
+        @keyframes surprisePop {
+            0% { opacity: 0; transform: scale(0.45) translateY(10px); filter: blur(4px); }
+            55% { opacity: 1; transform: scale(1.1) translateY(-3px); filter: blur(0); }
+            78% { transform: scale(0.96) translateY(1px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .surprise-pop {
+            animation: surprisePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes confettiBurst {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.4) rotate(var(--rot)); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 3px;
+            animation: confettiBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -257,9 +277,16 @@
                                 HP + Paket (+PPN)
                             </span>
                         </div>
-                        <div class="flex items-baseline gap-1.5">
-                            <span id="totalPerMonthDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Rp 363.583</span>
-                            <span class="text-sm font-medium text-white/85">/bln</span>
+                        <div class="my-1">
+                            <button type="button" onclick="toggleTotalPerMonth()" id="toggleMonthlyBtn"
+                                class="w-full py-3 px-4 rounded-xl bg-white/20 hover:bg-white/30 active:scale-[0.99] border border-white/30 backdrop-blur-sm text-white font-extrabold text-sm sm:text-base flex items-center justify-center transition cursor-pointer tracking-wide">
+                                HP + PAKET PERBULAN
+                            </button>
+                            <div id="totalPerMonthBox" onclick="toggleTotalPerMonth()" title="Klik untuk kembali ke tombol"
+                                class="hidden flex items-baseline gap-1.5 cursor-pointer py-1 select-none">
+                                <span id="totalPerMonthDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Rp 363.583</span>
+                                <span class="text-sm font-medium text-white/85">/bln</span>
+                            </div>
                         </div>
                         <div class="mt-3 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-white/90">
                             <span id="selectedPackageLabel" class="font-semibold truncate pr-2">IM3 Platinum VIP 400 GB</span>
@@ -267,36 +294,36 @@
                         </div>
                     </div>
 
-                    <div class="p-4 sm:p-5 space-y-3 text-sm">
+                    <div class="p-4 sm:p-6 space-y-3.5 text-base sm:text-lg">
                         <div class="flex justify-between items-center text-slate-600">
-                            <span>Harga HP Awal</span>
-                            <span id="resHargaHp" class="font-semibold text-slate-800">Rp 2.999.000</span>
+                            <span class="font-medium">Harga HP Awal</span>
+                            <span id="resHargaHp" class="font-bold text-slate-900">Rp 2.999.000</span>
                         </div>
                         <div class="flex justify-between items-center text-slate-600">
-                            <span>Cashback</span>
-                            <span id="resCashback" class="font-semibold text-emerald-600">- Rp 1.300.000</span>
+                            <span class="font-medium">Cashback</span>
+                            <span id="resCashback" class="font-bold text-emerald-600">- Rp 1.300.000</span>
                         </div>
-                        <div class="flex justify-between items-center pt-2 border-t border-dashed border-slate-200">
-                            <span class="font-semibold text-slate-700">Harga HP Setelah Cashback</span>
-                            <span id="resNetHp" class="font-bold text-slate-900">Rp 1.699.000</span>
+                        <div class="flex justify-between items-center pt-2.5 border-t border-dashed border-slate-200">
+                            <span class="font-bold text-slate-800">Harga HP Setelah Cashback</span>
+                            <span id="resNetHp" class="font-extrabold text-slate-900 text-lg sm:text-xl">Rp 1.699.000</span>
                         </div>
 
-                        <div class="bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-100">
-                            <div class="flex justify-between items-center">
-                                <span class="text-slate-600 text-xs sm:text-sm">Cicilan HP / Bulan (<span id="resTenorNum">12</span> bln)</span>
-                                <span id="resCicilanHp" class="font-bold text-slate-900">Rp 141.583</span>
+                        <div class="bg-slate-50 rounded-xl p-3.5 sm:p-4 space-y-2.5 border border-slate-200/80">
+                            <div class="flex justify-between items-center text-base sm:text-lg">
+                                <span class="font-bold text-slate-800">Cicilan HP / Bulan (<span id="resTenorNum">12</span> bln)</span>
+                                <span id="resCicilanHp" class="font-extrabold text-slate-900 text-lg sm:text-xl">Rp 141.583</span>
                             </div>
-                            <div class="flex justify-between items-center text-xs sm:text-sm">
-                                <span class="text-slate-600">Harga Paket (Sebelum PPN)</span>
-                                <span id="resPaketBase" class="font-medium text-slate-800">Rp 200.000</span>
+                            <div class="flex justify-between items-center text-base sm:text-lg">
+                                <span class="text-slate-600 font-medium">Harga Paket (Sebelum PPN)</span>
+                                <span id="resPaketBase" class="font-bold text-slate-800">Rp 200.000</span>
                             </div>
-                            <div class="flex justify-between items-center text-xs sm:text-sm" id="ppnRow">
-                                <span class="text-slate-600">PPN 11%</span>
-                                <span id="resPpnNominal" class="font-medium text-amber-700">+ Rp 22.000</span>
+                            <div class="flex justify-between items-center text-base sm:text-lg" id="ppnRow">
+                                <span class="text-slate-600 font-medium">PPN 11%</span>
+                                <span id="resPpnNominal" class="font-bold text-amber-700">+ Rp 22.000</span>
                             </div>
-                            <div class="flex justify-between items-center pt-2 border-t border-slate-200/80 text-xs sm:text-sm">
-                                <span class="font-semibold text-slate-700" id="resPaketFinalLabel">Harga Paket (+ PPN 11%)</span>
-                                <span id="resPaketFinal" class="font-bold text-slate-900">Rp 222.000</span>
+                            <div class="flex justify-between items-center pt-2.5 border-t border-slate-200/80 text-base sm:text-lg">
+                                <span class="font-bold text-slate-800" id="resPaketFinalLabel">Harga Paket (+ PPN 11%)</span>
+                                <span id="resPaketFinal" class="font-extrabold text-slate-900 text-lg sm:text-xl">Rp 222.000</span>
                             </div>
                         </div>
 
@@ -308,9 +335,9 @@
                                 <span id="toggleTotalBtnText">Lihat Total Keseluruhan</span>
                             </button>
 
-                            <div id="totalKeseluruhanBox" class="hidden flex justify-between items-center bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
-                                <span class="text-slate-600 font-medium">Total Keseluruhan (<span id="resTenorTotalNum">12</span> Bulan)</span>
-                                <span id="resTotalKeseluruhan" class="font-extrabold text-slate-900">Rp 4.363.000</span>
+                            <div id="totalKeseluruhanBox" class="hidden flex justify-between items-center bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 text-base sm:text-lg">
+                                <span class="text-slate-700 font-semibold">Total Keseluruhan (<span id="resTenorTotalNum">12</span> Bulan)</span>
+                                <span id="resTotalKeseluruhan" class="font-extrabold text-slate-900 text-lg sm:text-xl">Rp 4.363.000</span>
                             </div>
                         </div>
 
@@ -339,6 +366,9 @@
                     <div id="benefitContent" class="grid grid-cols-1 gap-2 text-xs sm:text-sm">
                         <!-- Rendered via JS -->
                     </div>
+                    <div id="coverageAreaAction" class="hidden pt-1">
+                        <!-- Rendered via JS -->
+                    </div>
                 </div>
 
         </div>
@@ -354,7 +384,13 @@
                             <i data-lucide="badge-percent" class="w-4 h-4 text-emerald-600"></i>
                             Hitung Cashback dari Harga Promo POS
                         </h2>
-                        <!-- PPN 11% Toggle for Cashback Tab -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openPosEditorModal()"
+                                class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                                <span>Atur Harga POS</span>
+                            </button>
+                            <!-- PPN 11% Toggle for Cashback Tab -->
                         <label id="cbPpnToggleLabel" class="inline-flex items-center gap-2.5 cursor-not-allowed opacity-90 select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
                             <span class="text-xs font-semibold text-slate-700 flex items-center gap-1">
                                 <i data-lucide="lock" id="cbPpnLockIcon" class="w-3 h-3 text-slate-500"></i>
@@ -366,6 +402,7 @@
                                 <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
                             </div>
                         </label>
+                        </div>
                     </div>
 
                     <!-- Rumus visual -->
@@ -535,6 +572,93 @@
                 class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition cursor-pointer">
                 Mengerti
             </button>
+        </div>
+    </div>
+
+    <!-- Modal Editor Harga Promo POS per Paket & Tenor -->
+    <div id="posEditorModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-700 to-teal-600 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="edit-3" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm sm:text-base leading-tight">Atur Harga Promo POS</h3>
+                        <p class="text-[11px] text-white/85 truncate">Simpan otomatis di HP/browser · Tinggal edit jika ada promo baru</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePosEditorModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="px-4 sm:px-5 py-3 bg-emerald-50/70 border-b border-emerald-100 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <a href="https://docs.google.com/spreadsheets/d/1t8Gx_3hTq0TB4LSnO5VxWVXnI2BjaYJSpwIQ-PAvotk/edit" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2">
+                        <i data-lucide="sheet" class="w-4 h-4"></i>
+                        <span>Buka Google Sheet</span>
+                    </a>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="syncPosFromGoogleSheet()" id="syncSheetBtn"
+                            class="inline-flex items-center gap-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Tarik Data</span>
+                        </button>
+                        <button type="button" onclick="copyShareLink()"
+                            class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition cursor-pointer">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            <span>Salin Link Bagikan</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="scriptUrlInput" placeholder="Tempel Link Web App Google Script (https://script.google.com/macros/s/.../exec)"
+                        class="flex-1 px-3 py-1.5 bg-white border border-emerald-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <button type="button" onclick="saveScriptUrl()"
+                        class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                        Simpan Link Script
+                    </button>
+                </div>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+                <div id="posEditorBody" class="space-y-5">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Box Script Code.gs -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 text-slate-100">
+                    <div class="px-3.5 py-2 bg-slate-800 flex items-center justify-between gap-2 border-b border-slate-700">
+                        <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                            Script Google Apps Script (Copy ke Code.gs)
+                        </span>
+                        <button type="button" onclick="copyCodeGs()"
+                            class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-[11px] font-bold transition cursor-pointer">
+                            Copy Script
+                        </button>
+                    </div>
+                    <pre id="codeGsPreview" class="p-3 text-[11px] leading-relaxed overflow-x-auto max-h-48 text-slate-200 font-mono select-all"></pre>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="resetPosPrices()"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition cursor-pointer">
+                    Reset Kosong
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closePosEditorModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" onclick="savePosPrices()"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition cursor-pointer">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -849,10 +973,11 @@
             operator: 'im3',
             lastBundlingOp: 'im3',
             hargaHp: 0,
-            cashback: 1996000,
-            tenor: 24,
-            selectedIm3Id: 'im3-175',
-            selectedXlId: 'xl-ultra',
+            cashback: 0,
+            tenor: 12,
+            selectedIm3Id: 'im3-400',
+            selectedXlId: 'xl-100',
+            showTotalPerMonth: false,
             showTotalKeseluruhan: false,
             cbTenor: 12,
             cbNormalPrice: 200000,
@@ -861,6 +986,57 @@
             lastMainPpnContext: '',
             lastCbPpnContext: ''
         };
+
+        function triggerSurpriseConfetti(anchorEl) {
+            const rect = anchorEl.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+            const colors = ['#facc15', '#fb923c', '#34d399', '#38bdf8', '#f472b6', '#ffffff', '#a78bfa'];
+            const count = 28;
+
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+                const dist = 55 + Math.random() * 115;
+                const tx = Math.cos(angle) * dist;
+                const ty = Math.sin(angle) * dist - 25;
+                const rot = (Math.random() - 0.5) * 720;
+                const size = 6 + Math.random() * 6;
+
+                piece.style.left = `${originX}px`;
+                piece.style.top = `${originY}px`;
+                piece.style.width = `${size}px`;
+                piece.style.height = `${size * (Math.random() > 0.5 ? 1 : 0.6)}px`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.setProperty('--tx', `${tx}px`);
+                piece.style.setProperty('--ty', `${ty}px`);
+                piece.style.setProperty('--rot', `${rot}deg`);
+                if (Math.random() > 0.65) piece.style.borderRadius = '9999px';
+
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 900);
+            }
+        }
+
+        function toggleTotalPerMonth() {
+            state.showTotalPerMonth = !state.showTotalPerMonth;
+            const btn = document.getElementById('toggleMonthlyBtn');
+            const box = document.getElementById('totalPerMonthBox');
+
+            if (state.showTotalPerMonth) {
+                const rectSource = btn;
+                triggerSurpriseConfetti(rectSource);
+                btn.classList.add('hidden');
+                box.classList.remove('hidden', 'surprise-pop');
+                void box.offsetWidth;
+                box.classList.add('surprise-pop');
+            } else {
+                box.classList.add('hidden');
+                box.classList.remove('surprise-pop');
+                btn.classList.remove('hidden');
+            }
+        }
 
         function toggleTotalKeseluruhan() {
             state.showTotalKeseluruhan = !state.showTotalKeseluruhan;
@@ -978,38 +1154,57 @@
         function setOperator(op) {
             if (op !== 'cashback') state.lastBundlingOp = op;
             state.operator = op;
-            if (op === 'im3') {
-                state.selectedIm3Id = 'im3-175';
-                state.tenor = 24;
-                state.cashback = 1996000;
-                const cbEl = document.getElementById('cashbackInput');
-                if (cbEl) cbEl.value = formatRp(state.cashback, false);
-            } else if (op === 'xl') {
-                state.selectedXlId = 'xl-ultra';
-                state.cashback = 3185000;
-                const cbEl = document.getElementById('cashbackInput');
-                if (cbEl) cbEl.value = formatRp(state.cashback, false);
-            }
             applyTheme();
             if (op === 'cashback') {
                 calculateCashback();
             } else {
+                autoFillMainCashbackFromPos();
                 renderPackages();
                 calculateAll();
             }
             lucide.createIcons();
         }
 
+        function autoFillMainCashbackFromPos() {
+            if (state.operator === 'manual') return;
+            const pkg = getCurrentPackageData();
+            if (!pkg) return;
+            const pkgId = state.operator === 'im3' ? state.selectedIm3Id : state.selectedXlId;
+            const key = `${pkgId}_${state.tenor}`;
+            const savedPos = posPrices[key];
+            const cbEl = document.getElementById('cashbackInput');
+            if (savedPos && savedPos > 0) {
+                const isXlUltra = state.operator === 'xl' && state.selectedXlId === 'xl-ultra';
+                const includePpn = isXlUltra ? document.getElementById('ppnToggle').checked : true;
+                const normalMonthly = pkg.baseMonthlyPrice || 0;
+                const normalWithPpn = includePpn ? normalMonthly * 1.11 : normalMonthly;
+                const computedCashback = Math.max(0, Math.round(normalWithPpn * state.tenor - savedPos));
+                state.cashback = computedCashback;
+                if (cbEl) cbEl.value = formatRp(computedCashback, false);
+            } else {
+                state.cashback = 0;
+                if (cbEl) cbEl.value = '0';
+            }
+        }
+
         function setTenor(tenor) {
             state.tenor = tenor;
+            autoFillMainCashbackFromPos();
             applyTheme();
+            autoFillMainCashbackFromPos();
             renderPackages();
             calculateAll();
         }
 
         function selectPackage(id) {
             if (state.operator === 'im3') state.selectedIm3Id = id;
-            if (state.operator === 'xl') state.selectedXlId = id;
+            if (state.operator === 'xl') {
+                state.selectedXlId = id;
+                const isXlUltra = id === 'xl-ultra';
+                updatePpnToggleLock('ppnToggle', 'ppnToggleLabel', 'ppnLockIcon', true, isXlUltra ? false : true);
+                state.lastMainPpnContext = isXlUltra ? 'xl-ultra' : 'locked';
+            }
+            autoFillMainCashbackFromPos();
             renderPackages();
             calculateAll();
         }
@@ -1037,12 +1232,303 @@
             }
         }
 
+        const GOOGLE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1t8Gx_3hTq0TB4LSnO5VxWVXnI2BjaYJSpwIQ-PAvotk/export?format=csv';
+        const POS_STORAGE_KEY = 'kalkulator_operator_pos_prices_v1';
+        const SCRIPT_URL_KEY = 'kalkulator_operator_script_url_v1';
+
+        const CODE_GS_CONTENT = `function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Harga POS') || ss.getSheets()[0];
+  const rows = sheet.getDataRange().getValues();
+  const result = {};
+  for (let i = 1; i < rows.length; i++) {
+    const pkgId = String(rows[i][0] || '').trim();
+    if (!pkgId) continue;
+    const t3 = Number(rows[i][4]) || 0;
+    const t6 = Number(rows[i][5]) || 0;
+    const t12 = Number(rows[i][6]) || 0;
+    const t24 = Number(rows[i][7]) || 0;
+    if (t3 > 0) result[pkgId + '_3'] = t3;
+    if (t6 > 0) result[pkgId + '_6'] = t6;
+    if (t12 > 0) result[pkgId + '_12'] = t12;
+    if (t24 > 0) result[pkgId + '_24'] = t24;
+  }
+  return ContentService.createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Harga POS') || ss.getSheets()[0];
+  const payload = JSON.parse(e.postData.contents || '{}');
+  const rows = sheet.getDataRange().getValues();
+  const colMap = { 3: 5, 6: 6, 12: 7, 24: 8 }; // kolom E, F, G, H (1-based)
+
+  for (let i = 1; i < rows.length; i++) {
+    const pkgId = String(rows[i][0] || '').trim();
+    if (!pkgId) continue;
+    [3, 6, 12, 24].forEach(t => {
+      const key = pkgId + '_' + t;
+      const val = payload[key] !== undefined ? Number(payload[key]) || '' : '';
+      sheet.getRange(i + 1, colMap[t]).setValue(val);
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+        function getScriptUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const fromUrl = params.get('script');
+                if (fromUrl) {
+                    localStorage.setItem(SCRIPT_URL_KEY, fromUrl);
+                    return fromUrl;
+                }
+                return localStorage.getItem(SCRIPT_URL_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function saveScriptUrl() {
+            const val = (document.getElementById('scriptUrlInput').value || '').trim();
+            try {
+                localStorage.setItem(SCRIPT_URL_KEY, val);
+            } catch (e) {}
+            if (val) {
+                showToast('Link Script tersimpan! Klik Tarik Data untuk sinkron.');
+            } else {
+                showToast('Link Script dikosongkan.');
+            }
+        }
+
+        function copyShareLink() {
+            const scriptUrl = getScriptUrl();
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = scriptUrl
+                ? `${baseUrl}?script=${encodeURIComponent(scriptUrl)}`
+                : baseUrl;
+            const textarea = document.createElement('textarea');
+            textarea.value = shareUrl;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(scriptUrl ? 'Link bagikan (dengan koneksi Sheet) disalin!' : 'Link aplikasi disalin!');
+            } catch (e) {
+                showToast('Gagal menyalin link.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyCodeGs() {
+            const textarea = document.createElement('textarea');
+            textarea.value = CODE_GS_CONTENT;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Script Code.gs berhasil disalin!');
+            } catch (e) {
+                showToast('Gagal menyalin script.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        async function syncPosFromGoogleSheet() {
+            const btn = document.getElementById('syncSheetBtn');
+            if (btn) btn.disabled = true;
+            try {
+                const scriptUrl = getScriptUrl();
+                let newPrices = { ...posPrices };
+                if (scriptUrl) {
+                    const res = await fetch(scriptUrl + (scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const jsonData = await res.json();
+                    newPrices = { ...newPrices, ...jsonData };
+                } else {
+                    const res = await fetch(GOOGLE_SHEET_CSV_URL + '&t=' + Date.now());
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const csvText = await res.text();
+                    const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+                    if (lines.length < 2) throw new Error('Sheet kosong');
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                        const pkgId = cols[0];
+                        if (!pkgId) continue;
+                        const t3 = parseNumberInput(cols[4] || '');
+                        const t6 = parseNumberInput(cols[5] || '');
+                        const t12 = parseNumberInput(cols[6] || '');
+                        const t24 = parseNumberInput(cols[7] || '');
+                        if (t3 > 0) newPrices[`${pkgId}_3`] = t3;
+                        if (t6 > 0) newPrices[`${pkgId}_6`] = t6;
+                        if (t12 > 0) newPrices[`${pkgId}_12`] = t12;
+                        if (t24 > 0) newPrices[`${pkgId}_24`] = t24;
+                    }
+                }
+                posPrices = newPrices;
+                try { localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(posPrices)); } catch (e) {}
+                autoFillMainCashbackFromPos();
+                autoApplySavedPosPrice();
+                calculateAll();
+                calculateCashback();
+                if (!document.getElementById('posEditorModal').classList.contains('hidden')) {
+                    openPosEditorModal();
+                }
+                showToast('Berhasil tarik data Harga POS dari Google Sheet!');
+            } catch (err) {
+                showToast('Gagal tarik Sheet. Pastikan akses Sheet: Siapa saja dengan link dapat melihat.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+        let posPrices = {};
+
+        function loadPosPrices() {
+            try {
+                const raw = localStorage.getItem(POS_STORAGE_KEY);
+                posPrices = raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                posPrices = {};
+            }
+        }
+
+        function getCbSelectedPkgId() {
+            const presetSelect = document.getElementById('cbPackagePreset');
+            if (!presetSelect) return '';
+            const opt = presetSelect.options[presetSelect.selectedIndex];
+            return opt ? (opt.getAttribute('data-id') || '') : '';
+        }
+
+        function autoApplySavedPosPrice() {
+            const pkgId = getCbSelectedPkgId();
+            if (!pkgId) return;
+            const savedVal = posPrices[`${pkgId}_${state.cbTenor}`];
+            if (savedVal !== undefined && savedVal !== null && savedVal > 0) {
+                state.cbPosPrice = savedVal;
+                document.getElementById('cbPosPriceInput').value = formatRp(savedVal, false);
+            }
+        }
+
+        function openPosEditorModal() {
+            loadPosPrices();
+            const body = document.getElementById('posEditorBody');
+            const tenors = [3, 6, 12, 24];
+
+            const renderGroup = (title, pkgs, accentClass) => {
+                const rows = pkgs.map(pkg => `
+                    <tr class="border-t border-slate-100">
+                        <td class="py-2 pr-2 font-semibold text-slate-800 whitespace-nowrap text-xs">${pkg.name}</td>
+                        ${tenors.map(t => {
+                            const key = `${pkg.id}_${t}`;
+                            const val = posPrices[key] > 0 ? formatRp(posPrices[key], false) : '';
+                            return `<td class="py-2 px-1">
+                                <input type="text" inputmode="numeric" data-pos-key="${key}" value="${val}" placeholder="0"
+                                    class="pos-editor-input w-full min-w-[84px] px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white transition">
+                            </td>`;
+                        }).join('')}
+                    </tr>
+                `).join('');
+
+                return `
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider ${accentClass}">${title}</h4>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-bold text-slate-500">
+                                        <th class="py-2 px-2.5">Paket</th>
+                                        ${tenors.map(t => `<th class="py-2 px-2 text-right">${t} Bln</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody class="px-2">
+                                    ${rows}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            };
+
+            body.innerHTML = renderGroup('IM3 Platinum', IM3_PACKAGES, 'text-amber-600')
+                           + renderGroup('XL PRIO', XL_PACKAGES, 'text-blue-600');
+
+            body.querySelectorAll('.pos-editor-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const num = parseNumberInput(e.target.value);
+                    e.target.value = num > 0 ? formatRp(num, false) : '';
+                });
+            });
+
+            const scriptInp = document.getElementById('scriptUrlInput');
+            if (scriptInp) scriptInp.value = getScriptUrl();
+            const codePre = document.getElementById('codeGsPreview');
+            if (codePre) codePre.textContent = CODE_GS_CONTENT;
+
+            document.getElementById('posEditorModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePosEditorModal() {
+            document.getElementById('posEditorModal').classList.add('hidden');
+        }
+
+        async function savePosPrices() {
+            const newPrices = {};
+            document.querySelectorAll('.pos-editor-input').forEach(inp => {
+                const key = inp.getAttribute('data-pos-key');
+                const num = parseNumberInput(inp.value);
+                if (num > 0) newPrices[key] = num;
+            });
+            posPrices = newPrices;
+            try {
+                localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(posPrices));
+            } catch (e) {}
+            autoFillMainCashbackFromPos();
+            autoApplySavedPosPrice();
+            calculateAll();
+            calculateCashback();
+
+            const scriptUrl = getScriptUrl();
+            if (scriptUrl) {
+                try {
+                    await fetch(scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(posPrices)
+                    });
+                    closePosEditorModal();
+                    showToast('Tersimpan di aplikasi & dikirim ke Google Sheet!');
+                    return;
+                } catch (e) {
+                    closePosEditorModal();
+                    showToast('Tersimpan lokal, tapi gagal kirim ke Google Sheet.');
+                    return;
+                }
+            }
+            closePosEditorModal();
+            showToast('Harga POS promo berhasil disimpan!');
+        }
+
+        function resetPosPrices() {
+            document.querySelectorAll('.pos-editor-input').forEach(inp => {
+                inp.value = '';
+            });
+        }
+
         function onCbPresetChange() {
             const val = document.getElementById('cbPackagePreset').value;
             if (val !== 'custom') {
                 const price = parseInt(val, 10);
                 state.cbNormalPrice = price;
                 document.getElementById('cbNormalPriceInput').value = formatRp(price, false);
+                autoApplySavedPosPrice();
                 calculateCashback();
             }
         }
@@ -1057,6 +1543,7 @@
                     btn.className = 'cb-tenor-btn py-2.5 rounded-xl text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 theme-transition cursor-pointer';
                 }
             });
+            autoApplySavedPosPrice();
             calculateCashback();
         }
 
@@ -1350,6 +1837,36 @@
                 </div>
             `).join('');
 
+            const coverageAction = document.getElementById('coverageAreaAction');
+            if (coverageAction) {
+                if (state.operator === 'im3') {
+                    coverageAction.className = 'pt-1';
+                    coverageAction.innerHTML = `
+                        <a href="https://www.nperf.com/id/map/ID/-/15411.IM3/signal?ll=-6.301990283092568&lg=106.41751706600189&zoom=10"
+                            target="_blank" rel="noopener noreferrer"
+                            class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+                            <span>Cek Coverage Area</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+                        </a>
+                    `;
+                } else if (state.operator === 'xl') {
+                    coverageAction.className = 'pt-1';
+                    coverageAction.innerHTML = `
+                        <a href="https://www.nperf.com/id/map/ID/-/2992.XL/signal?ll=-6.488573477761573&lg=106.65995657444002&zoom=9"
+                            target="_blank" rel="noopener noreferrer"
+                            class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+                            <span>Cek Coverage Area</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+                        </a>
+                    `;
+                } else {
+                    coverageAction.className = 'hidden pt-1';
+                    coverageAction.innerHTML = '';
+                }
+            }
+
             window.lastCalc = {
                 hargaHp, cashback, netHp, tenor: state.tenor, cicilanHp,
                 basePaket, ppnNominal, finalPaket, includePpn,
@@ -1426,22 +1943,24 @@ _Harga dan ketersediaan paket dapat berubah sewaktu-waktu._`;
 
         function resetDefaults() {
             state.hargaHp = 0;
-            state.tenor = 24;
-            state.selectedIm3Id = 'im3-175';
-            state.selectedXlId = 'xl-ultra';
-            state.cashback = state.operator === 'xl' ? 3185000 : 1996000;
+            state.tenor = 12;
+            state.selectedIm3Id = 'im3-400';
+            state.selectedXlId = 'xl-100';
+            state.cashback = 0;
 
-            document.getElementById('hargaHpInput').value = state.hargaHp > 0 ? formatRp(state.hargaHp, false) : '';
-            document.getElementById('cashbackInput').value = formatRp(state.cashback, false);
+            document.getElementById('hargaHpInput').value = '';
+            document.getElementById('cashbackInput').value = '0';
             document.getElementById('ppnToggle').checked = true;
 
             applyTheme();
+            autoFillMainCashbackFromPos();
             renderPackages();
             calculateAll();
-            showToast('Dikembalikan ke contoh hitungan awal.');
+            showToast('Dikembalikan ke pengaturan awal.');
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            loadPosPrices();
             setupPwaManifest();
             hideInstallButtonIfStandalone();
             setupCurrencyInput('hargaHpInput', 'hargaHp', calculateAll);
