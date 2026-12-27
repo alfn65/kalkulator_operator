@@ -350,14 +350,20 @@
             <!-- LEFT: Input Cashback Calculator -->
             <div class="lg:col-span-7 space-y-5">
                 <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
                             <i data-lucide="badge-percent" class="w-4 h-4 text-emerald-600"></i>
                             Hitung Cashback dari Harga Promo POS
                         </h2>
-                        <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                            Rumus Otomatis
-                        </span>
+                        <!-- PPN 11% Toggle for Cashback Tab -->
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5">
+                            <span class="text-xs font-semibold text-slate-700">Sertakan PPN 11%</span>
+                            <div class="relative">
+                                <input type="checkbox" id="cbPpnToggle" checked class="sr-only peer" onchange="calculateCashback()">
+                                <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></div>
+                                <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+                            </div>
+                        </label>
                     </div>
 
                     <!-- Rumus visual -->
@@ -366,7 +372,7 @@
                             <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-600"></i>
                             Rumus Perhitungan:
                         </div>
-                        <p class="leading-relaxed">
+                        <p class="leading-relaxed" id="cbFormulaText">
                             <span class="font-semibold">Cashback</span> = (Harga Normal Paket + PPN 11%) × Tenor − Harga Promo di POS
                         </p>
                     </div>
@@ -464,12 +470,12 @@
                                 <span class="text-slate-600">Harga Normal Paket / Bln</span>
                                 <span id="cbResNormal" class="font-medium text-slate-800">Rp 200.000</span>
                             </div>
-                            <div class="flex justify-between items-center">
+                            <div class="flex justify-between items-center" id="cbPpnRow">
                                 <span class="text-slate-600">PPN 11% / Bln</span>
                                 <span id="cbResPpn" class="font-medium text-amber-700">+ Rp 22.000</span>
                             </div>
                             <div class="flex justify-between items-center pt-2 border-t border-slate-200/80">
-                                <span class="font-semibold text-slate-700">Paket Normal (+PPN 11%) / Bln</span>
+                                <span class="font-semibold text-slate-700" id="cbResNormalFinalLabel">Paket Normal (+PPN 11%) / Bln</span>
                                 <span id="cbResNormalPlusPpn" class="font-bold text-slate-900">Rp 222.000</span>
                             </div>
                         </div>
@@ -1020,17 +1026,27 @@
         }
 
         function calculateCashback() {
+            const includePpn = document.getElementById('cbPpnToggle').checked;
             const normalBase = state.cbNormalPrice || 0;
             const posPrice = state.cbPosPrice || 0;
             const tenor = state.cbTenor;
 
-            const ppnPerMonth = normalBase * 0.11;
+            const ppnPerMonth = includePpn ? normalBase * 0.11 : 0;
             const normalPlusPpn = normalBase + ppnPerMonth;
             const totalNormalTenor = normalPlusPpn * tenor;
             const cashback = Math.max(0, totalNormalTenor - posPrice);
             const rawDiff = totalNormalTenor - posPrice;
 
             state.cbLastCashback = Math.round(cashback);
+
+            document.getElementById('cbFormulaText').innerHTML = includePpn
+                ? '<span class="font-semibold">Cashback</span> = (Harga Normal Paket + PPN 11%) × Tenor − Harga Promo di POS'
+                : '<span class="font-semibold">Cashback</span> = (Harga Normal Paket × Tenor) − Harga Promo di POS <span class="text-amber-700 font-semibold">(Tanpa PPN 11%)</span>';
+
+            document.getElementById('cbPpnRow').classList.toggle('hidden', !includePpn);
+            document.getElementById('cbResNormalFinalLabel').textContent = includePpn
+                ? 'Paket Normal (+PPN 11%) / Bln'
+                : 'Paket Normal (Tanpa PPN) / Bln';
 
             document.getElementById('cbStatusBadge').textContent = `Tenor ${tenor} Bulan`;
             document.getElementById('cbResultDisplay').textContent = formatRp(rawDiff < 0 ? rawDiff : cashback);
@@ -1044,7 +1060,9 @@
 
             const subtitle = document.getElementById('cbSubtitle');
             if (rawDiff < 0) {
-                subtitle.textContent = 'Harga POS lebih tinggi dari total paket normal (+PPN 11%).';
+                subtitle.textContent = includePpn
+                    ? 'Harga POS lebih tinggi dari total paket normal (+PPN 11%).'
+                    : 'Harga POS lebih tinggi dari total paket normal (tanpa PPN 11%).';
             } else {
                 subtitle.textContent = 'Siap langsung dipakai di kalkulator bundling HP.';
             }
