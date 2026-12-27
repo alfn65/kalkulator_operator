@@ -1878,6 +1878,11 @@ function doPost(e) {
                 : 'Harga HP Setelah Cashback';
             document.getElementById('miniNetHpPrice').textContent = formatRp(netHp);
 
+            const toggleMonthlyBtn = document.getElementById('toggleMonthlyBtn');
+            if (toggleMonthlyBtn) {
+                toggleMonthlyBtn.textContent = isHpZeroMode ? 'PAKET PERBULAN' : 'HP + PAKET PERBULAN';
+            }
+
             document.getElementById('summaryBadge').textContent = isHpZeroMode
                 ? '(Total Paket − Cashback) ÷ Tenor'
                 : (includePpn ? 'HP + Paket (+PPN 11%)' : 'HP + Paket (Belum PPN)');
@@ -1898,7 +1903,7 @@ function doPost(e) {
 
             const labelCicilanHp = document.getElementById('labelCicilanHp');
             if (isHpZeroMode) {
-                labelCicilanHp.textContent = 'Total Harga Paket';
+                labelCicilanHp.textContent = `Harga Paket (${state.tenor} bln)`;
                 document.getElementById('resCicilanHp').textContent = formatRp(hargaPaketAwal);
             } else {
                 labelCicilanHp.innerHTML = `Cicilan HP / Bulan (<span id="resTenorNum">${state.tenor}</span> bln)`;
