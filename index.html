@@ -758,13 +758,12 @@
                 id: 'xl-60',
                 name: 'PRIO 60K',
                 totalLabel: '25 GB',
-                saving: 'Hemat s/d 10%',
                 regularPrice: 60000,
                 tenorPrices: {
-                    24: { final: 1300000, monthly: 54167 },
-                    12: { final: 680000, monthly: 56667 },
-                    6: null,
-                    3: null
+                    24: { final: 1440000, monthly: 60000 },
+                    12: { final: 720000, monthly: 60000 },
+                    6: { final: 360000, monthly: 60000 },
+                    3: { final: 180000, monthly: 60000 }
                 },
                 benefits: [
                     { icon: 'database', label: 'Kuota Utama', value: '25 GB' },
@@ -780,13 +779,12 @@
                 id: 'xl-100',
                 name: 'PRIO 100K',
                 totalLabel: '80 GB',
-                saving: 'Hemat s/d 33%',
                 regularPrice: 100000,
                 tenorPrices: {
-                    24: { final: 1600000, monthly: 66667 },
-                    12: { final: 900000, monthly: 75000 },
-                    6: { final: 500000, monthly: 83333 },
-                    3: null
+                    24: { final: 2400000, monthly: 100000 },
+                    12: { final: 1200000, monthly: 100000 },
+                    6: { final: 600000, monthly: 100000 },
+                    3: { final: 300000, monthly: 100000 }
                 },
                 benefits: [
                     { icon: 'database', label: 'Kuota Utama', value: '80 GB' },
@@ -802,13 +800,12 @@
                 id: 'xl-150',
                 name: 'PRIO 150K',
                 totalLabel: '175 GB',
-                saving: 'Hemat s/d 42%',
                 regularPrice: 150000,
                 tenorPrices: {
-                    24: { final: 2100000, monthly: 87500 },
-                    12: { final: 1250000, monthly: 104167 },
-                    6: { final: 700000, monthly: 116667 },
-                    3: { final: 430000, monthly: 143333 }
+                    24: { final: 3600000, monthly: 150000 },
+                    12: { final: 1800000, monthly: 150000 },
+                    6: { final: 900000, monthly: 150000 },
+                    3: { final: 450000, monthly: 150000 }
                 },
                 benefits: [
                     { icon: 'database', label: 'Kuota Utama', value: '175 GB' },
@@ -824,13 +821,12 @@
                 id: 'xl-ultra',
                 name: 'PRIO Ultra 5G+',
                 totalLabel: 'Unlimited',
-                saving: 'Hemat s/d 60%',
                 regularPrice: 200000,
                 tenorPrices: {
-                    24: { final: 1900000, monthly: 79167 },
-                    12: { final: 1100000, monthly: 91667 },
-                    6: { final: 660000, monthly: 110000 },
-                    3: { final: 570000, monthly: 190000 }
+                    24: { final: 4800000, monthly: 200000 },
+                    12: { final: 2400000, monthly: 200000 },
+                    6: { final: 1200000, monthly: 200000 },
+                    3: { final: 600000, monthly: 200000 }
                 },
                 benefits: [
                     { icon: 'database', label: 'Kuota Utama', value: 'Unlimited' },
@@ -943,7 +939,7 @@
                 header.className = 'bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white shadow-md theme-transition sticky top-0 z-30';
                 banner.className = 'bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white p-5 sm:p-6 theme-transition';
                 metaTheme.setAttribute('content', '#1d4ed8');
-                subtitle.textContent = 'XL PRIO Bundling · Harga Hemat Sesuai Tenor';
+                subtitle.textContent = 'XL PRIO Bundling · Harga Paket Sesuai Tenor';
                 pkgTitle.textContent = `Pilih Paket XL PRIO (Tenor ${state.tenor} Bulan)`;
                 benefitIcon.className = 'w-4 h-4 text-blue-600';
                 benefitBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800';
@@ -1159,7 +1155,6 @@
                                         <span class="font-bold text-sm text-slate-900">${pkg.name}</span>
                                         <span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">${pkg.totalLabel}</span>
                                     </div>
-                                    <span class="text-[11px] font-semibold text-emerald-600">${pkg.saving}</span>
                                 </div>
                                 ${isSelected ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>' : ''}
                             </div>
@@ -1167,7 +1162,7 @@
                                 ${isAvailable
                                     ? `<div class="flex items-baseline justify-between">
                                             <span class="text-sm font-extrabold ${isSelected ? 'text-blue-700' : 'text-slate-800'}">${formatRp(tenorData.monthly)}<span class="text-[10px] font-medium text-slate-500">/bln</span></span>
-                                            <span class="text-[10px] text-slate-400 line-through">${formatRp(pkg.regularPrice)}</span>
+                                            <span class="text-[10px] font-medium text-slate-500">(excl. PPN)</span>
                                        </div>
                                        <div class="text-[10px] text-slate-500 mt-0.5">Final ${state.tenor} bln: <strong>${formatRp(tenorData.final)}</strong> (excl. PPN)</div>`
                                     : `<div class="text-[11px] font-semibold text-amber-700 flex items-center gap-1">
@@ -1206,7 +1201,7 @@
                     xlAlert.classList.add('hidden');
                     return {
                         name: `XL ${pkg.name}`,
-                        shortBadge: `${pkg.totalLabel} · ${pkg.saving}`,
+                        shortBadge: `${pkg.totalLabel}`,
                         baseMonthlyPrice: tenorData.monthly,
                         xlFinalPrice: tenorData.final,
                         benefits: pkg.benefits
